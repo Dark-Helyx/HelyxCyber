@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+supplied by DarkHelyx
+made with the help of AI
+
 harden_auth.py - Deploy preconfigured password policy settings to
 /etc/security/pwquality.conf and /etc/login.defs.
 
