@@ -6,7 +6,7 @@ It will also aim to trace each backdoor to its absolute path, allowing easy term
 import os
 import re
 
-backdoors = ["vsftpd", "nc", "nc-traditional", "netcat", "ncat", "nmap", "apache2", "php", "mysql", "sql", "john", "john-data", "john-the-ripper", "hashcat", "mimikatz", "python3", "ssh", "sshd"]
+backdoors = ["vsftpd", "nc", "nc-traditional", "netcat", "ncat", "nmap", "apache2", "php", "mysql", "sql", "john", "john-data", "john-the-ripper", "hashcat", "mimikatz", "python3", "ssh", "sshd", "nginx", "squid"]
 # ---Note that additional backdoors will be added.---
 with open("netstat.txt", "r", encoding="utf-8") as file:
     text = file.read()
