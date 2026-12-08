@@ -20,4 +20,4 @@ matches = re.findall(pattern, text, flags=re.IGNORECASE)
 
 insert_file = os.open("netstat_analysis.txt", os.O_CREAT)
 print(f"Found {len(matches)} possible backdoors:", matches)
-os.close("insert_file")
+os.close(insert_file)
