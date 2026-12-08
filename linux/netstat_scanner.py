@@ -22,6 +22,6 @@ for i in matches:
     for j in matches:
         count += 1
         if i == j:
-            matches.pop[count]
+            matches.pop(count)
 print(f"Found {len(matches)} possible backdoors:", matches)
 
