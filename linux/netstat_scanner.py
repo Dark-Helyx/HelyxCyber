@@ -8,6 +8,7 @@ Currently a work in progress, working on debugging.
 
 import os
 import re
+count = 0
 
 backdoors = ["vsftpd", "nc", "nc-traditional", "netcat", "ncat", "nmap", "apache2", "php", "mysql", "sql", "john", "john-data", "john-the-ripper", "hashcat", "mimikatz", "python3", "ssh", "sshd", "nginx", "squid"]
 # ---Note that additional backdoors will be added.---
@@ -19,7 +20,8 @@ pattern = r"\b(" + "|".join(re.escape(word) for word in backdoors) + r")\b"
 matches = re.findall(pattern, text, flags=re.IGNORECASE)
 for i in matches:
     for j in matches:
+        count += 1
         if i == j:
-            matches.pop[j]
+            matches.pop[count]
 print(f"Found {len(matches)} possible backdoors:", matches)
 
