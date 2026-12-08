@@ -15,5 +15,6 @@ with open("netstat.txt", "r", encoding="utf-8") as file:
 pattern = r"\b(" + "|".join(re.escape(word) for word in backdoors) + r")\b"
 matches = re.findall(pattern, text, flags=re.IGNORECASE)
 
+insert_file = os.open("netstat_analysis.txt", os.O_CREAT)
 print(f"Found {len(matches)} possible backdoors:", matches)
-
+os.close("insert_file")
