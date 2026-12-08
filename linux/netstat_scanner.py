@@ -8,7 +8,7 @@ Currently a work in progress, working on debugging.
 
 import os
 import re
-count = 0
+count = -1
 
 backdoors = ["vsftpd", "nc", "nc-traditional", "netcat", "ncat", "nmap", "apache2", "php", "mysql", "sql", "john", "john-data", "john-the-ripper", "hashcat", "mimikatz", "python3", "ssh", "sshd", "nginx", "squid"]
 # ---Note that additional backdoors will be added.---
