@@ -1,6 +1,9 @@
 '''
 This section's primary purpose is to identify and notify you of possible backdoors found in the netstat.txt file created in start.py.
 It will also aim to trace each backdoor to its absolute path, allowing easy termination of the file.
+
+
+Currently a work in progress, working on debugging.
 '''
 
 import os
