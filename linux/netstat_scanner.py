@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # ============================================================
-# backdoor_finder.py
+# netstat_scanner.py
 # Author: Dark-Helyx
 # Purpose: Identify possible backdoors from the netstat.txt dump
 #          created by start.py, then trace each one to its
 #          absolute path via /proc so it can be terminated.
-# Run as root: sudo python3 backdoor_finder.py
+# Run as root: sudo python3 netstat_scanner.py
 # ============================================================
 
 import os
