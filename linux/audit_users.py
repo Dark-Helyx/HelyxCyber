@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-
-"""
-supplied by DarkHelyx
-made with the help of AI
-
-user_audit.py - Audit all users, group memberships, and admins on a Linux system.
-Writes the report to the invoking user's Desktop as audit_users.txt.
-
-Run as: sudo python3 user_audit.py
-"""
+# ============================================================
+# user_audit.py
+# Author: Dark-Helyx
+# Purpose: Audit all users, group memberships, and admins on a
+#          Linux system. Writes the report to the invoking
+#          user's Desktop as audit_users.txt.
+# Run as root: sudo python3 user_audit.py
+# ============================================================
 
 import os
 import pwd
@@ -17,7 +15,6 @@ import sys
 import datetime
 
 REPORT_NAME = "audit_users.txt"
-LOGIN_SHELLS_EXCLUDE = ("/usr/sbin/nologin", "/sbin/nologin", "/bin/false")
 
 
 # ---------------------------------------------------------------- output target
@@ -45,7 +42,7 @@ def desktop_dir(home):
                     val = line.split("=", 1)[1].strip().strip('"').replace("$HOME", home)
                     if val and os.path.isdir(val):
                         return val
-    except (PermissionError, FileNotFoundError, OSError):
+    except OSError:
         pass
 
     for candidate in (os.path.join(home, "Desktop"),
@@ -58,6 +55,13 @@ def desktop_dir(home):
 
 
 # ------------------------------------------------------------------ collection
+def is_login_shell(shell):
+    """True if the shell can actually log a user in. Matches by basename so
+    /usr/sbin/nologin, /usr/bin/nologin, /sbin/nologin etc. are all covered."""
+    base = os.path.basename(shell or "").lower()
+    return base not in ("nologin", "false")
+
+
 def get_all_users():
     return {
         e.pw_name: {"uid": e.pw_uid, "gid": e.pw_gid,
@@ -69,26 +73,81 @@ def get_all_users():
 def get_group_memberships():
     """username -> supplementary groups listed in /etc/group."""
     memberships = {}
-    for g in grp.getgrall():
-        for member in g.gr_mem:
-            memberships.setdefault(member, []).append(g.gr_name)
+    try:
+        for g in grp.getgrall():
+            for member in g.gr_mem:
+                memberships.setdefault(member, []).append(g.gr_name)
+    except KeyError:
+        # malformed /etc/group (possible on sabotaged images) - report what we can
+        pass
     return memberships
 
 
 def get_primary_groups():
-    gid_map = {g.gr_gid: g.gr_name for g in grp.getgrall()}
-    return gid_map
+    return {g.gr_gid: g.gr_name for g in grp.getgrall()}
+
+
+def read_sudoers_files():
+    paths = []
+    if os.path.isfile("/etc/sudoers"):
+        paths.append("/etc/sudoers")
+    if os.path.isdir("/etc/sudoers.d"):
+        paths += [os.path.join("/etc/sudoers.d", f)
+                  for f in sorted(os.listdir("/etc/sudoers.d"))
+                  if f.endswith((".conf",)) or "." not in f]   # sudo ignores dotfiles/tilde files
+    return paths
+
+
+def parse_sudoers_entries(path):
+    """Yield logical sudoers entries, joining backslash continuation lines."""
+    try:
+        with open(path) as f:
+            logical, buf = [], ""
+            for raw in f:
+                line = raw.rstrip("\n")
+                if line.rstrip().endswith("\\"):
+                    buf += line.rstrip()[:-1] + " "
+                    continue
+                buf += line
+                logical.append(buf)
+                buf = ""
+            if buf:
+                logical.append(buf)
+    except OSError:
+        return
+
+    SKIP_PREFIXES = ("defaults", "host_alias", "user_alias", "cmnd_alias", "runas_alias")
+    aliases = {}
+    for line in logical:
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        low = line.lower()
+        if low.startswith("user_alias"):
+            # Remember alias definitions: User_Alias ADMINS = bob, alice
+            parts = line.split("=", 1)
+            if len(parts) == 2:
+                name = parts[0].split()[1].upper()
+                members = [m.strip().lstrip("%+").upper()
+                           for m in parts[1].split(",")]
+                aliases[name] = members
+            continue
+        if any(low.startswith(p) for p in SKIP_PREFIXES):
+            continue
+        yield line, aliases
 
 
 def get_admins(users):
     """UID 0 accounts, members of sudo/wheel/admin, and explicit sudoers entries."""
-    admins = set()
-    reasons = {}
+    admins, reasons = set(), {}
+
+    def mark(name, reason):
+        admins.add(name)
+        reasons.setdefault(name, []).append(reason)
 
     for name, info in users.items():
         if info["uid"] == 0:
-            admins.add(name)
-            reasons.setdefault(name, []).append("UID 0")
+            mark(name, "UID 0")
 
     for gname in ("sudo", "wheel", "admin"):
         try:
@@ -96,55 +155,48 @@ def get_admins(users):
         except KeyError:
             continue
         for m in g.gr_mem:
-            admins.add(m)
-            reasons.setdefault(m, []).append(f"member of '{gname}'")
+            mark(m, f"member of '{gname}'")
 
-    sudoers_files = []
-    if os.path.isfile("/etc/sudoers"):
-        sudoers_files.append("/etc/sudoers")
-    if os.path.isdir("/etc/sudoers.d"):
-        sudoers_files += [os.path.join("/etc/sudoers.d", f)
-                          for f in sorted(os.listdir("/etc/sudoers.d"))]
-
-    for path in sudoers_files:
-        try:
-            with open(path) as f:
-                for line in f:
-                    line = line.split("#", 1)[0].strip()
-                    if not line or line.lower().startswith(("defaults", "host_alias",
-                                                            "user_alias", "cmnd_alias",
-                                                            "runas_alias")):
-                        continue
-                    who = line.split()[0]
-                    if who.startswith("%"):
-                        try:
-                            for m in grp.getgrnam(who[1:]).gr_mem:
-                                admins.add(m)
-                                reasons.setdefault(m, []).append(f"sudoers {path} (%{who[1:]})")
-                        except KeyError:
-                            pass
-                    elif who:
-                        admins.add(who)
-                        reasons.setdefault(who, []).append(f"sudoers {path}")
-        except (PermissionError, FileNotFoundError, OSError):
-            pass
+    for path in read_sudoers_files():
+        for line, aliases in parse_sudoers_entries(path):
+            who = line.split()[0]
+            if who.startswith("%"):
+                try:
+                    for m in grp.getgrnam(who[1:]).gr_mem:
+                        mark(m, f"sudoers {path} (%{who[1:]})")
+                except KeyError:
+                    pass
+            elif who.startswith("+"):
+                continue  # netgroups: can't resolve locally
+            elif who.upper() in aliases:
+                # User_Alias used in a rule - expand to real members
+                for m in aliases[who.upper()]:
+                    mark(m, f"sudoers {path} (alias {who})")
+            elif who and who != "ALL":
+                mark(who, f"sudoers {path}")
 
     admins = {a for a in admins if a in users}
-    return admins, {a: sorted(set(reasons.get(a, ["sudoers"]))) for a in admins}
+    return admins, {a: sorted(set(reasons.get(a, []))) for a in admins}
 
 
-def empty_password_users(users):
-    """Accounts with a blank password field in /etc/shadow."""
-    empty = set()
+def shadow_status(users):
+    """Return (empty_password_set, stale_shadow_set) from /etc/shadow."""
+    empty, stale = set(), set()
     try:
         with open("/etc/shadow") as f:
             for line in f:
                 parts = line.strip().split(":")
-                if len(parts) >= 2 and parts[1] == "" and parts[0] in users:
+                if len(parts) < 2:
+                    continue
+                if parts[0] not in users:
+                    if parts[0]:
+                        stale.add(parts[0])
+                    continue
+                if parts[1] == "":
                     empty.add(parts[0])
-    except (PermissionError, FileNotFoundError, OSError):
+    except OSError:
         pass
-    return empty
+    return empty, stale
 
 
 # ---------------------------------------------------------------------- report
@@ -153,7 +205,13 @@ def build_report():
     memberships = get_group_memberships()
     gid_map = get_primary_groups()
     admins, admin_reasons = get_admins(users)
-    empty_pw = empty_password_users(users)
+    empty_pw, stale_shadow = shadow_status(users)
+
+    # duplicate UID detection (any UID shared by 2+ usernames)
+    uid_map = {}
+    for name, info in users.items():
+        uid_map.setdefault(info["uid"], []).append(name)
+    dup_uids = {u: n for u, n in uid_map.items() if len(n) > 1}
 
     who, _, _, home = invoking_user()
     lines = []
@@ -198,8 +256,15 @@ def build_report():
         if name in empty_pw:
             add(f"  [!] Empty password: {name}")
             issues += 1
-        if info["shell"] not in LOGIN_SHELLS_EXCLUDE and info["shell"] != "" and name not in admins:
+        if is_login_shell(info["shell"]) and name not in admins and info["uid"] >= 1000:
             add(f"  [i] Interactive login shell, not admin: {name} ({info['shell']})")
+    for uid, names in sorted(dup_uids.items()):
+        if uid != 0:
+            add(f"  [!] Duplicate UID {uid}: {', '.join(sorted(names))}")
+            issues += 1
+    for name in sorted(stale_shadow):
+        add(f"  [!] Shadow entry without passwd account: {name}")
+        issues += 1
     if issues == 0:
         add("  [+] No critical anomalies detected (no extra UID 0 accounts, no empty passwords).")
 
@@ -220,13 +285,12 @@ def main():
     try:
         with open(target, "w") as f:
             f.write(report + "\n")
-        os.chmod(target, 0o644)
-        # Hand the file back to the invoking user so it's readable/editable under sudo
         if os.geteuid() == 0:
             try:
                 os.chown(target, uid, gid)
             except OSError:
                 pass
+        os.chmod(target, 0o600)  # contains security-sensitive findings
         print(report)
         print(f"\n[+] Report written to: {target}")
     except OSError as e:
