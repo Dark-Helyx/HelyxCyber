@@ -3,6 +3,7 @@ Please READ:
 These scripts are made for the competition, "Cyber Patriots". 
 They are resources to help others automate some tasks.
 They are all tested and have been used before.
+AI was used in much of these scripts.
 Please communicate any concerns or bugs in the code with me.
 Email: qwertygameop@gmail.com
 
