@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # ============================================================
-# apt_sources_dump.py
+# sources_dump.py
 # Author: Dark-Helyx
 # Purpose: Auto-detect the OS and fix APT sources.
 #   - Debian: dump current config, then REPLACE it with the
 #             most recent/correct sources config for that exact
 #             Debian release (backup made first).
 #   - Mint:   uncomment disabled repo lines, dump, apt update.
-# Run as root: sudo python3 apt_sources_dump.py
-#   Dry run:   sudo python3 apt_sources_dump.py --dry-run
-#   No apt:    sudo python3 apt_sources_dump.py --no-update
+# Run as root: sudo python3 sources_dump.py
+#   Dry run:   sudo python3 sources_dump.py --dry-run
+#   No apt:    sudo python3 sources_dump.py --no-update
 # ============================================================
 
 import os
