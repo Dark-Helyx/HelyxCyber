@@ -252,7 +252,8 @@ def main():
             if "cannot stat" in low or "permission" in low or "invalid" in low:
                 print(f"    [!] {line}")
         print(f"[*] sysctl --system exit code: {code}")
-
+os.system("sysctl -p")
+   
     print(f"\n[+] Done. {len(accepted)} settings written to {SYSCTL_CONF} and {DROPIN}.")
     print(f"    {len(rejected)} setting(s) skipped (not supported by this kernel).")
 
