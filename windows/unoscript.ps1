@@ -8,6 +8,7 @@
 # Author: Uno6I
 # Purpose: to git gud
 # just run it through powershell as admin gang
+# oh and remember to make files called users.txt and admins.txt
 
 #sets user to current user
 
