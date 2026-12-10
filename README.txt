@@ -14,6 +14,8 @@ How to use this repo:
 READ THE README ON THE VM + ANY FORENSIC QUESTIONS FIRST
 "sudo apt install git"
 "git clone https://github.com/Dark-Helyx/HelyxCyber-Linux/"
+"cd HelyxCyber/"
+"cd linux/"
 
 Run any of the scripts with sudo and python3
 "sudo python3 script.py"
