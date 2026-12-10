@@ -19,3 +19,9 @@ READ THE README ON THE VM + ANY FORENSIC QUESTIONS FIRST
 
 Run any of the scripts with sudo and python3
 "sudo python3 script.py"
+
+OR
+
+"cd HelyxCyber/"
+"cd windows/"
+
