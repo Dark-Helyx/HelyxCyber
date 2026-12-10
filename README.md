@@ -22,21 +22,6 @@ Execute Scripts: Run the desired Python script with root privileges:
 
 sudo python3 <script_name>.py
 
-
-**Windows (PowerShell) Usage**
-
-Configure User Lists: In the same directory as the PowerShell script, create two plain-text files with one username per line:
-
-users.txt — All authorized users (including administrators).
-
-admins.txt — Only authorized administrators.
-
-Run the Script: Open PowerShell as Administrator, navigate to the script's directory, and execute the .ps1 file:
-
-.\<script_name>.ps1
-
-(Note: If script execution is restricted, you may need to run Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass first.)
-
 **Support & Bug Reports**
 
 If you encounter bugs, unexpected behavior, or have suggestions for improvement, please get in touch:
