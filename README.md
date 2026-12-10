@@ -11,6 +11,7 @@ Review the Scenario: Read the virtual machine's local README and answer all fore
 Clone the Repository: Install Git (if not already present) and clone the repository:
 
 sudo apt update && sudo apt install -y git
+
 git clone https://github.com/Dark-Helyx/HelyxCyber-Linux/
 cd HelyxCyber-Linux/linux/
 
