@@ -24,15 +24,15 @@ sudo python3 <script_name>.py
 
 **Windows (PowerShell) Usage**
 
-Configure User Lists: In the same directory as the PowerShell script, create two plain-text files with one username per line:
+alright imma teach you how to use this
 
-users.txt — All authorized users (including administrators).
+so first you gotta make files called users.txt and admins.txt
 
-admins.txt — Only authorized administrators.
+one of them is going to be filled with a list of approved users (including admins) with one username per line
 
-Run the Script: Open PowerShell as Administrator, navigate to the script's directory, and execute the .ps1 file:
+the admins file is going to be filled with ONLY the approved admins with one username per line
 
-.\<script_name>.ps1
+then you just run the ps1 file as admin and watch it go to work!
 
 
 (Note: If script execution is restricted, you may need to run Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass first.)
