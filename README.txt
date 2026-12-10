@@ -22,6 +22,9 @@ Run any of the scripts with sudo and python3
 
 OR
 
-"cd HelyxCyber/"
-"cd windows/"
+alright imma teach you how to use this
+so first you gotta make files called users.txt and admins.txt
+one of them is going to be filled with a list of approved users (including admins) with one username per line
+the admins file is going to be filled with ONLY the approved admins with one username per line
+then you just run the ps1 file as admin and watch it go to work!
 
