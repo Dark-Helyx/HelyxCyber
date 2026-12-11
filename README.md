@@ -12,9 +12,9 @@ Clone the Repository: Install Git (if not already present) and clone the reposit
 
 sudo apt update && sudo apt install git -y 
 
-git clone https://github.com/Dark-Helyx/HelyxCyber-Linux/
+git clone https://github.com/Dark-Helyx/HelyxCyber/
 
-cd HelyxCyber-Linux/linux/
+cd HelyxCyber/linux/
 
 
 (Note: Verify the exact cloned directory name before changing directories.)
